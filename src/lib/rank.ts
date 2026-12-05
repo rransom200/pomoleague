@@ -1,0 +1,25 @@
+const RANKS = ["Bronze", "Silver", "Gold", "Platinum", "Emerald", "Diamond"];
+const SUBRANKS = ["V", "IV", "III", "II", "I"];
+
+export function rankName(tier: number): string {
+  if (tier >= 30) return "Master";
+  return `${RANKS[Math.floor(tier / 5)]} ${SUBRANKS[tier % 5]}`;
+}
+
+export function rpLabel(tier: number, rp: number): string {
+  return tier >= 30 ? `${rp} RP` : `${rp} / 100 RP`;
+}
+
+export function summaryMessage(
+  quit: boolean,
+  tierBefore: number,
+  tierAfter: number,
+): string {
+  if (tierAfter > tierBefore)
+    return `Promoted to ${rankName(tierAfter)}! Your focus is paying off.`;
+  if (tierAfter < tierBefore)
+    return `Dropped to ${rankName(tierAfter)}. One full session gets you climbing again.`;
+  if (quit)
+    return "Session ended early. Finish the next one to win that RP back.";
+  return "Session complete. Nice work, keep it going!";
+}
