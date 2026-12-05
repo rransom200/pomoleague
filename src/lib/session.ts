@@ -52,3 +52,53 @@ export function breakCount({ focusMinutes, breakEvery }: Schedule): number {
 export function breakBank(schedule: Schedule): number {
   return breakCount(schedule) * schedule.breakMinutes;
 }
+
+export type Break = { started_at: string; ended_at: string | null };
+
+export type TimerState = {
+  focusLeftMs: number;
+  breakLeftMs: number;
+  nextBreakInMs: number | null;
+  onBreak: boolean;
+  done: boolean;
+};
+
+const MINUTE = 60_000;
+
+export function getTimerState(
+  schedule: Schedule,
+  startedAt: string,
+  breaks: Break[],
+  now: number,
+): TimerState {
+  const breakMs = breaks.reduce(
+    (total, b) =>
+      total +
+      (b.ended_at ? Date.parse(b.ended_at) : now) -
+      Date.parse(b.started_at),
+    0,
+  );
+  const focusedMs = now - Date.parse(startedAt) - breakMs;
+  const focusMs = schedule.focusMinutes * MINUTE;
+  const intervalMs = schedule.breakEvery * MINUTE;
+  const nextBreakAt = (Math.floor(focusedMs / intervalMs) + 1) * intervalMs;
+  const focusLeftMs = Math.max(0, focusMs - focusedMs);
+
+  return {
+    focusLeftMs,
+    breakLeftMs: breakBank(schedule) * MINUTE - breakMs,
+    nextBreakInMs:
+      schedule.breakMinutes > 0 && nextBreakAt < focusMs
+        ? nextBreakAt - focusedMs
+        : null,
+    onBreak: breaks.some((b) => b.ended_at === null),
+    done: focusLeftMs === 0,
+  };
+}
+
+export function formatTime(ms: number): string {
+  const totalSeconds = Math.ceil(Math.abs(ms) / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = String(totalSeconds % 60).padStart(2, "0");
+  return `${ms < 0 ? "-" : ""}${minutes}:${seconds}`;
+}
