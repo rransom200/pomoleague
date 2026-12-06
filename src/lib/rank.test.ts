@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { rankName, rpLabel, summaryMessage } from "./rank";
+import { rankName, rpLabel, summaryMessage, sortByRank } from "./rank";
 
 describe("rankName", () => {
   it("names the subranks within a rank", () => {
@@ -33,5 +33,16 @@ describe("summaryMessage", () => {
   it("separates finishing from quitting", () => {
     expect(summaryMessage(false, 2, 2)).toContain("Session complete");
     expect(summaryMessage(true, 2, 2)).toContain("ended early");
+  });
+});
+
+describe("sortByRank", () => {
+  it("orders by tier, then RP", () => {
+    const players = [
+      { name: "a", tier: 3, rp: 10 },
+      { name: "b", tier: 5, rp: 0 },
+      { name: "c", tier: 3, rp: 90 },
+    ];
+    expect(sortByRank(players).map((p) => p.name)).toEqual(["b", "c", "a"]);
   });
 });
