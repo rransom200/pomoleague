@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { formatTime, getTimerState, type Break } from "../lib/session";
 
@@ -20,8 +20,10 @@ function fetchActiveSession() {
 }
 
 export default function ActiveSession() {
+  const navigate = useNavigate();
   const [session, setSession] = useState<ActiveSessionRow | null | undefined>(undefined);
   const [now, setNow] = useState(0);
+  const [penalty, setPenalty] = useState<number | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -39,6 +41,20 @@ export default function ActiveSession() {
     if (error) return setError(error.message);
     const { data } = await fetchActiveSession();
     setSession(data);
+  }
+
+  async function confirmEndEarly() {
+    setError("");
+    const { data, error } = await supabase.rpc("quit_penalty");
+    if (error) return setError(error.message);
+    setPenalty(data);
+  }
+
+  async function endSession(quit: boolean) {
+    setError("");
+    const { data, error } = await supabase.rpc("end_session", { quit });
+    if (error) return setError(error.message);
+    navigate("/session/summary", { state: { ...data, quit } });
   }
 
   if (session === undefined) return null;
@@ -66,12 +82,24 @@ export default function ActiveSession() {
           ? `Break time left: ${formatTime(timer.breakLeftMs)}`
           : `Over break by: ${formatTime(-timer.breakLeftMs)}`}
       </p>
+
       {timer.done ? (
-        <p>Session complete!</p>
+        <button onClick={() => endSession(false)}>Finish Session</button>
       ) : (
-        <button onClick={() => toggleBreak(timer.onBreak)} disabled={!timer.onBreak && timer.breakLeftMs <= 0}>
-          {timer.onBreak ? "End Break" : "Take Break"}
-        </button>
+        <>
+          <button onClick={() => toggleBreak(timer.onBreak)} disabled={!timer.onBreak && timer.breakLeftMs <= 0}>
+            {timer.onBreak ? "End Break" : "Take Break"}
+          </button>
+          {penalty === null ? (
+            <button onClick={confirmEndEarly}>End Early</button>
+          ) : (
+            <div>
+              <p>Ending now costs {penalty} RP.</p>
+              <button onClick={() => setPenalty(null)}>Keep Going</button>
+              <button onClick={() => endSession(true)}>End Session</button>
+            </div>
+          )}
+        </>
       )}
       {error && <p>{error}</p>}
     </div>

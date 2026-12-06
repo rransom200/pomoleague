@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { Routes, Route, Link } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
@@ -13,21 +12,12 @@ import SeasonResults from "./pages/SeasonResults";
 import Signup from "./pages/Signup";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { useAuth } from "./lib/auth";
+import { useProfile } from "./lib/profile";
 import { supabase } from "./lib/supabase";
 
 export default function App() {
   const { session } = useAuth();
-  const [username, setUsername] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!session) return;
-    supabase
-      .from("profiles")
-      .select("username")
-      .eq("id", session.user.id)
-      .single()
-      .then(({ data }) => setUsername(data?.username ?? null));
-  }, [session]);
+  const profile = useProfile();
 
   return (
     <>
@@ -36,7 +26,7 @@ export default function App() {
           <>
             <Link to="/">Dashboard</Link> | <Link to="/session/new">Start Session</Link> |{" "}
             <Link to="/groups">Groups</Link> | <Link to="/history">History</Link> |{" "}
-            <Link to="/profile">Profile</Link> | <span>{username}</span>{" "}
+            <Link to="/profile">Profile</Link> | <span>{profile?.username}</span>{" "}
             <button onClick={() => supabase.auth.signOut()}>Log out</button>
           </>
         ) : (
