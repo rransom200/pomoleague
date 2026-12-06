@@ -23,3 +23,9 @@ export function summaryMessage(
     return "Session ended early. Finish the next one to win that RP back.";
   return "Session complete. Nice work, keep it going!";
 }
+
+export function sortByRank<T extends { tier: number; rp: number }>(
+  players: T[],
+): T[] {
+  return [...players].sort((a, b) => b.tier - a.tier || b.rp - a.rp);
+}
