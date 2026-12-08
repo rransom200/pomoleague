@@ -267,3 +267,41 @@ progress::-moz-progress-bar {
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
+
+/* Groups */
+.list {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 var(--space);
+  padding: 0;
+  list-style: none;
+}
+.list a {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  text-decoration: none;
+}
+.list a:hover {
+  border-color: var(--accent);
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space);
+}
+.code {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+tr.me td {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  font-weight: 600;
+}
