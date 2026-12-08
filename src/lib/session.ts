@@ -4,21 +4,25 @@ export type Schedule = {
   breakMinutes: number;
 };
 
-export const PRESETS: { label: string; schedule: Schedule }[] = [
+// The default Pomodoro: one 25-minute focus block, then an optional 5-minute break.
+export const FOCUS_BLOCK: Schedule = {
+  focusMinutes: 25,
+  breakEvery: 25,
+  breakMinutes: 0,
+};
+export const BREAK_MINUTES = 5;
+
+export const PRESETS: { name: string; schedule: Schedule }[] = [
   {
-    label: "Quick: 25 min, no breaks",
-    schedule: { focusMinutes: 25, breakEvery: 25, breakMinutes: 0 },
-  },
-  {
-    label: "Pomodoro: 50 min, 5 min every 25",
+    name: "Pomodoro",
     schedule: { focusMinutes: 50, breakEvery: 25, breakMinutes: 5 },
   },
   {
-    label: "Deep work: 100 min, 10 min every 50",
+    name: "Deep work",
     schedule: { focusMinutes: 100, breakEvery: 50, breakMinutes: 10 },
   },
   {
-    label: "Marathon: 150 min, 10 min every 50",
+    name: "Marathon",
     schedule: { focusMinutes: 150, breakEvery: 50, breakMinutes: 10 },
   },
 ];
@@ -51,6 +55,12 @@ export function breakCount({ focusMinutes, breakEvery }: Schedule): number {
 
 export function breakBank(schedule: Schedule): number {
   return breakCount(schedule) * schedule.breakMinutes;
+}
+
+export function describeSchedule(schedule: Schedule): string {
+  if (breakCount(schedule) === 0 || schedule.breakMinutes === 0)
+    return `${schedule.focusMinutes} min, no breaks`;
+  return `${schedule.focusMinutes} min, ${schedule.breakMinutes} min break every ${schedule.breakEvery}`;
 }
 
 export type Break = { started_at: string; ended_at: string | null };
@@ -101,4 +111,23 @@ export function formatTime(ms: number): string {
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = String(totalSeconds % 60).padStart(2, "0");
   return `${ms < 0 ? "-" : ""}${minutes}:${seconds}`;
+}
+
+export type SessionRecord = {
+  id: string;
+  status: "completed" | "abandoned";
+  focus_minutes: number;
+  rp_change: number;
+  started_at: string;
+};
+
+export function sessionStats(sessions: SessionRecord[]) {
+  const completed = sessions.filter((s) => s.status === "completed");
+  return {
+    completed: completed.length,
+    focusHours: completed.reduce((total, s) => total + s.focus_minutes, 0) / 60,
+    completionRate: sessions.length
+      ? Math.round((completed.length / sessions.length) * 100)
+      : null,
+  };
 }

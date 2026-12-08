@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 
-type Group = { id: string; name: string };
+type Group = { id: string; name: string; group_members: { count: number }[] };
 
 export default function Groups() {
   const navigate = useNavigate();
@@ -14,8 +14,9 @@ export default function Groups() {
   useEffect(() => {
     supabase
       .from("groups")
-      .select("id, name")
+      .select("id, name, group_members(count)")
       .order("name")
+      .overrideTypes<Group[], { merge: false }>()
       .then(({ data }) => setGroups(data ?? []));
   }, []);
 
@@ -39,36 +40,44 @@ export default function Groups() {
     <div>
       <h1>Groups</h1>
       {groups.length === 0 ? (
-        <p>You're not in any groups yet.</p>
+        <p className="muted">You're not in any groups yet. Create one or join with an invite code.</p>
       ) : (
-        <ul>
+        <ul className="list">
           {groups.map((group) => (
             <li key={group.id}>
-              <Link to={`/groups/${group.id}`}>{group.name}</Link>
+              <Link to={`/groups/${group.id}`}>
+                <strong>{group.name}</strong>
+                <span className="muted">{group.group_members[0]?.count ?? 0} members</span>
+              </Link>
             </li>
           ))}
         </ul>
       )}
 
-      <form onSubmit={createGroup}>
-        <h2>Create a Group</h2>
-        <label>
-          Group name
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required />
-        </label>
-        <button type="submit">Create</button>
-      </form>
+      <div className="two-col">
+        <form className="card" onSubmit={createGroup}>
+          <h2>Create a group</h2>
+          <label>
+            Group name
+            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required />
+          </label>
+          <button type="submit" className="full">
+            Create
+          </button>
+        </form>
 
-      <form onSubmit={joinGroup}>
-        <h2>Join a Group</h2>
-        <label>
-          Invite code
-          <input value={code} onChange={(e) => setCode(e.target.value)} required />
-        </label>
-        <button type="submit">Join</button>
-      </form>
-
-      {error && <p>{error}</p>}
+        <form className="card" onSubmit={joinGroup}>
+          <h2>Join a group</h2>
+          <label>
+            Invite code
+            <input value={code} onChange={(e) => setCode(e.target.value)} required />
+          </label>
+          <button type="submit" className="full">
+            Join
+          </button>
+        </form>
+      </div>
+      {error && <p className="error">{error}</p>}
     </div>
   );
 }
