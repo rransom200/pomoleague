@@ -112,3 +112,22 @@ export function formatTime(ms: number): string {
   const seconds = String(totalSeconds % 60).padStart(2, "0");
   return `${ms < 0 ? "-" : ""}${minutes}:${seconds}`;
 }
+
+export type SessionRecord = {
+  id: string;
+  status: "completed" | "abandoned";
+  focus_minutes: number;
+  rp_change: number;
+  started_at: string;
+};
+
+export function sessionStats(sessions: SessionRecord[]) {
+  const completed = sessions.filter((s) => s.status === "completed");
+  return {
+    completed: completed.length,
+    focusHours: completed.reduce((total, s) => total + s.focus_minutes, 0) / 60,
+    completionRate: sessions.length
+      ? Math.round((completed.length / sessions.length) * 100)
+      : null,
+  };
+}

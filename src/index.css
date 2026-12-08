@@ -305,3 +305,21 @@ tr.me td {
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   font-weight: 600;
 }
+
+/* Profile */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: var(--space);
+}
+.stat {
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.stat strong {
+  display: block;
+  font-size: 1.5rem;
+}
