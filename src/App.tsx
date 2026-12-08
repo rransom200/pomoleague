@@ -2,7 +2,6 @@ import { Routes, Route, Link, NavLink } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
 import Groups from "./pages/Groups";
-import History from "./pages/History";
 import Profile from "./pages/Profile";
 import SessionSetup from "./pages/SessionSetup";
 import ActiveSession from "./pages/ActiveSession";
@@ -33,7 +32,6 @@ export default function App() {
             </NavLink>
             <NavLink to="/session/new">Start Session</NavLink>
             <NavLink to="/groups">Groups</NavLink>
-            <NavLink to="/history">History</NavLink>
             <NavLink to="/profile">Profile</NavLink>
           </div>
         )}
@@ -61,7 +59,6 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route path="/" element={<Dashboard />} />
             <Route path="/groups" element={<Groups />} />
-            <Route path="/history" element={<History />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/session/new" element={<SessionSetup />} />
             <Route path="/session" element={<ActiveSession />} />
