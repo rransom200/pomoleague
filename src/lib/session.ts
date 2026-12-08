@@ -4,21 +4,25 @@ export type Schedule = {
   breakMinutes: number;
 };
 
-export const PRESETS: { label: string; schedule: Schedule }[] = [
+// The default Pomodoro: one 25-minute focus block, then an optional 5-minute break.
+export const FOCUS_BLOCK: Schedule = {
+  focusMinutes: 25,
+  breakEvery: 25,
+  breakMinutes: 0,
+};
+export const BREAK_MINUTES = 5;
+
+export const PRESETS: { name: string; schedule: Schedule }[] = [
   {
-    label: "Quick: 25 min, no breaks",
-    schedule: { focusMinutes: 25, breakEvery: 25, breakMinutes: 0 },
-  },
-  {
-    label: "Pomodoro: 50 min, 5 min every 25",
+    name: "Pomodoro",
     schedule: { focusMinutes: 50, breakEvery: 25, breakMinutes: 5 },
   },
   {
-    label: "Deep work: 100 min, 10 min every 50",
+    name: "Deep work",
     schedule: { focusMinutes: 100, breakEvery: 50, breakMinutes: 10 },
   },
   {
-    label: "Marathon: 150 min, 10 min every 50",
+    name: "Marathon",
     schedule: { focusMinutes: 150, breakEvery: 50, breakMinutes: 10 },
   },
 ];
@@ -51,6 +55,12 @@ export function breakCount({ focusMinutes, breakEvery }: Schedule): number {
 
 export function breakBank(schedule: Schedule): number {
   return breakCount(schedule) * schedule.breakMinutes;
+}
+
+export function describeSchedule(schedule: Schedule): string {
+  if (breakCount(schedule) === 0 || schedule.breakMinutes === 0)
+    return `${schedule.focusMinutes} min, no breaks`;
+  return `${schedule.focusMinutes} min, ${schedule.breakMinutes} min break every ${schedule.breakEvery}`;
 }
 
 export type Break = { started_at: string; ended_at: string | null };

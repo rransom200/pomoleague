@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
-import { formatTime, getTimerState, type Break } from "../lib/session";
+import { breakBank, formatTime, getTimerState, type Break } from "../lib/session";
 
 type ActiveSessionRow = {
   focus_minutes: number;
@@ -60,48 +60,71 @@ export default function ActiveSession() {
   if (session === undefined) return null;
   if (!session)
     return (
-      <p>
-        No session running. <Link to="/session/new">Start one</Link>
-      </p>
+      <div className="center">
+        <p>No session running.</p>
+        <Link to="/" className="button">
+          Back to Dashboard
+        </Link>
+      </div>
     );
 
-  const timer = getTimerState(
-    { focusMinutes: session.focus_minutes, breakEvery: session.break_every, breakMinutes: session.break_minutes },
-    session.started_at,
-    session.session_breaks,
-    now
-  );
+  const schedule = {
+    focusMinutes: session.focus_minutes,
+    breakEvery: session.break_every,
+    breakMinutes: session.break_minutes,
+  };
+  const timer = getTimerState(schedule, session.started_at, session.session_breaks, now);
+  const focusMs = schedule.focusMinutes * 60_000;
+  const hasBreaks = breakBank(schedule) > 0;
 
   return (
-    <div>
-      <h1>{timer.onBreak ? "On Break" : "Focus"}</h1>
-      <p>Focus time left: {formatTime(timer.focusLeftMs)}</p>
-      {!timer.onBreak && timer.nextBreakInMs !== null && <p>Next break in: {formatTime(timer.nextBreakInMs)}</p>}
-      <p>
-        {timer.breakLeftMs >= 0
-          ? `Break time left: ${formatTime(timer.breakLeftMs)}`
-          : `Over break by: ${formatTime(-timer.breakLeftMs)}`}
-      </p>
+    <div className="narrow center">
+      <p className="eyebrow">{timer.onBreak ? "On break" : "Focus"}</p>
+      <p className="timer">{formatTime(timer.focusLeftMs)}</p>
+      <progress value={focusMs - timer.focusLeftMs} max={focusMs} />
+
+      {hasBreaks && (
+        <p className="muted">
+          {!timer.onBreak && timer.nextBreakInMs !== null && `Next break in ${formatTime(timer.nextBreakInMs)} · `}
+          {timer.breakLeftMs >= 0
+            ? `${formatTime(timer.breakLeftMs)} of break left`
+            : `Over break by ${formatTime(-timer.breakLeftMs)}`}
+        </p>
+      )}
 
       {timer.done ? (
-        <button onClick={() => endSession(false)}>Finish Session</button>
-      ) : (
-        <>
-          <button onClick={() => toggleBreak(timer.onBreak)} disabled={!timer.onBreak && timer.breakLeftMs <= 0}>
-            {timer.onBreak ? "End Break" : "Take Break"}
-          </button>
-          {penalty === null ? (
-            <button onClick={confirmEndEarly}>End Early</button>
-          ) : (
-            <div>
-              <p>Ending now costs {penalty} RP.</p>
-              <button onClick={() => setPenalty(null)}>Keep Going</button>
-              <button onClick={() => endSession(true)}>End Session</button>
-            </div>
+        <button className="full" onClick={() => endSession(false)}>
+          Finish session
+        </button>
+      ) : penalty === null ? (
+        <div className="row">
+          {hasBreaks && (
+            <button
+              className="secondary"
+              onClick={() => toggleBreak(timer.onBreak)}
+              disabled={!timer.onBreak && timer.breakLeftMs <= 0}
+            >
+              {timer.onBreak ? "End break" : "Take break"}
+            </button>
           )}
-        </>
+          <button className="secondary" onClick={confirmEndEarly}>
+            End early
+          </button>
+        </div>
+      ) : (
+        <div className="card">
+          <p>
+            Ending now costs <strong>{penalty} RP</strong>.
+          </p>
+          <div className="row">
+            <button onClick={() => setPenalty(null)}>Keep going</button>
+            <button className="danger" onClick={() => endSession(true)}>
+              End session
+            </button>
+          </div>
+        </div>
       )}
-      {error && <p>{error}</p>}
+      {error && <p className="error">{error}</p>}
     </div>
   );
 }

@@ -30,7 +30,7 @@ export default function App() {
             <NavLink to="/" end>
               Dashboard
             </NavLink>
-            <NavLink to="/session/new">Start Session</NavLink>
+            <NavLink to="/session/new">Custom Session</NavLink>
             <NavLink to="/groups">Groups</NavLink>
             <NavLink to="/profile">Profile</NavLink>
           </div>
