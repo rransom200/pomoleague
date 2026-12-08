@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { breakBank, formatTime, getTimerState, type Break } from "../lib/session";
+import { useProfile } from "../lib/profile";
+import { rankName } from "../lib/rank";
 
 type ActiveSessionRow = {
   focus_minutes: number;
@@ -25,12 +27,15 @@ export default function ActiveSession() {
   const [now, setNow] = useState(0);
   const [penalty, setPenalty] = useState<number | null>(null);
   const [error, setError] = useState("");
+  const profile = useProfile();
+  const [reward, setReward] = useState<number | null>(null);
 
   useEffect(() => {
     fetchActiveSession().then(({ data }) => {
       setSession(data);
       setNow(Date.now());
     });
+    supabase.rpc("session_reward").then(({ data }) => setReward(data));
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
@@ -82,6 +87,11 @@ export default function ActiveSession() {
       <p className="eyebrow">{timer.onBreak ? "On break" : "Focus"}</p>
       <p className="timer">{formatTime(timer.focusLeftMs)}</p>
       <progress value={focusMs - timer.focusLeftMs} max={focusMs} />
+      {profile && reward !== null && (
+        <p className="muted">
+          {rankName(profile.tier)} · Complete for +{reward} RP
+        </p>
+      )}
 
       {hasBreaks && (
         <p className="muted">
