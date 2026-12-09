@@ -1,3 +1,5 @@
+// Home page: the user's rank and the one-click 25-minute focus button.
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";

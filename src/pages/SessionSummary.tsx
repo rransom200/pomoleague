@@ -1,3 +1,6 @@
+// Shown after a session ends: RP change, rank progress, and an optional
+// 5-minute break timer (kept in the browser only) before the next focus.
+
 import { useEffect, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";

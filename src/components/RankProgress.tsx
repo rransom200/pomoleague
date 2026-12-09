@@ -1,3 +1,6 @@
+// Card with the user's rank and progress toward the next subrank.
+// Master (tier 30) has no next rank, so it shows RP without a bar.
+
 import { rankName, rpLabel } from "../lib/rank";
 
 export default function RankProgress({ tier, rp }: { tier: number; rp: number }) {

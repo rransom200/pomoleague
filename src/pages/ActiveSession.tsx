@@ -1,3 +1,6 @@
+// The running session screen: timer, breaks and ending the session.
+// The server decides every RP result; this page only displays it.
+
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
@@ -13,6 +16,7 @@ type ActiveSessionRow = {
   session_breaks: Break[];
 };
 
+// Loads the user's active session with its breaks (row level security limits it to their own).
 function fetchActiveSession() {
   return supabase
     .from("sessions")
@@ -30,6 +34,7 @@ export default function ActiveSession() {
   const profile = useProfile();
   const [reward, setReward] = useState<number | null>(null);
 
+  // Load the session and its RP reward, then redraw the timer every second.
   useEffect(() => {
     fetchActiveSession().then(({ data }) => {
       setSession(data);
@@ -48,6 +53,7 @@ export default function ActiveSession() {
     setSession(data);
   }
 
+  // Asks the server what quitting would cost, so the warning shows the real number.
   async function confirmEndEarly() {
     setError("");
     const { data, error } = await supabase.rpc("quit_penalty");
@@ -55,6 +61,7 @@ export default function ActiveSession() {
     setPenalty(data);
   }
 
+  // The server checks the time and updates the rank, then the summary shows the result.
   async function endSession(quit: boolean) {
     setError("");
     const { data, error } = await supabase.rpc("end_session", { quit });

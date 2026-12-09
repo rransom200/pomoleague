@@ -1,3 +1,6 @@
+// Account creation. The username is sent as user metadata, and a database
+// trigger copies it into a new profiles row.
+
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
