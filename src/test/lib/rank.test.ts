@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { rankName, rpLabel, summaryMessage, sortByRank } from "../lib/rank";
+import { rankName, rpLabel, summaryMessage, sortByRank } from "../../lib/rank";
 
 describe("rankName", () => {
   it("returns the first and last bronze subranks", () => {

@@ -7,7 +7,6 @@ import SessionSetup from "./pages/SessionSetup";
 import ActiveSession from "./pages/ActiveSession";
 import SessionSummary from "./pages/SessionSummary";
 import GroupLeaderboard from "./pages/GroupLeaderboard";
-import SeasonResults from "./pages/SeasonResults";
 import Signup from "./pages/Signup";
 import ProtectedRoute from "./components/ProtectedRoute";
 import ThemeToggle from "./components/ThemeToggle";
@@ -64,7 +63,6 @@ export default function App() {
             <Route path="/session" element={<ActiveSession />} />
             <Route path="/session/summary" element={<SessionSummary />} />
             <Route path="/groups/:groupId" element={<GroupLeaderboard />} />
-            <Route path="/season" element={<SeasonResults />} />
           </Route>
         </Routes>
       </main>
