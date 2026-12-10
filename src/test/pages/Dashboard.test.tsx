@@ -42,7 +42,7 @@ describe("Dashboard", () => {
   it("welcomes the user and shows their rank", () => {
     renderDashboard();
 
-    expect(screen.getByText("Welcome back, test")).toBeInTheDocument();
+    expect(screen.getByText("Ready to focus, ")).toBeInTheDocument();
     expect(screen.getByText("Silver III")).toBeInTheDocument();
   });
 
