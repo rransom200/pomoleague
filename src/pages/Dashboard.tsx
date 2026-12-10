@@ -25,7 +25,7 @@ export default function Dashboard() {
 
   return (
     <div>
-      <h1>Welcome back, {profile.username}</h1>
+      <h1>Ready to focus, {profile.username}</h1>
       <RankProgress tier={profile.tier} rp={profile.rp} />
       <div className="row">
         <button onClick={startFocus}>Start focus (25 min)</button>
