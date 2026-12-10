@@ -1,3 +1,5 @@
+// One group's page: its invite code and members ranked by tier, then RP.
+
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
@@ -14,6 +16,7 @@ export default function GroupLeaderboard() {
   const [players, setPlayers] = useState<Player[]>([]);
   const [copied, setCopied] = useState(false);
 
+  // Load the group and its members' profiles at the same time.
   useEffect(() => {
     Promise.all([
       supabase.from("groups").select("name, invite_code").eq("id", groupId).maybeSingle<Group>(),

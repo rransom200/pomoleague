@@ -1,3 +1,5 @@
+// Home page: the user's rank and the one-click 25-minute focus button.
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";
@@ -23,7 +25,7 @@ export default function Dashboard() {
 
   return (
     <div>
-      <h1>Ready to focus, {profile.username}</h1>
+      <h1>Welcome back, {profile.username}</h1>
       <RankProgress tier={profile.tier} rp={profile.rp} />
       <div className="row">
         <button onClick={startFocus}>Start focus (25 min)</button>

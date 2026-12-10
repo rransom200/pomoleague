@@ -1,3 +1,6 @@
+// Entry point: mounts the app inside the router and the auth provider,
+// so every page can use routing and read the logged-in user.
+
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";

@@ -1,3 +1,5 @@
+// Profile page: rank, stats and the full history of finished and quit sessions.
+
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useProfile } from "../lib/profile";

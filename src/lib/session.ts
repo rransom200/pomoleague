@@ -1,3 +1,6 @@
+// Session logic with no database calls, so it can be unit tested:
+// schedules, presets, validation, timer math and profile stats.
+
 export type Schedule = {
   focusMinutes: number;
   breakEvery: number;
@@ -12,6 +15,7 @@ export const FOCUS_BLOCK: Schedule = {
 };
 export const BREAK_MINUTES = 5;
 
+// Presets offered on the Custom session page.
 export const PRESETS: { name: string; schedule: Schedule }[] = [
   {
     name: "Pomodoro",
@@ -53,6 +57,7 @@ export function breakCount({ focusMinutes, breakEvery }: Schedule): number {
   return Math.ceil(focusMinutes / breakEvery) - 1;
 }
 
+// Total break minutes the user can spend during the session.
 export function breakBank(schedule: Schedule): number {
   return breakCount(schedule) * schedule.breakMinutes;
 }
@@ -75,6 +80,9 @@ export type TimerState = {
 
 const MINUTE = 60_000;
 
+// Works the timer out from timestamps instead of counting down, so it stays
+// right after a refresh or a sleeping tab. Focus time = time since the start
+// minus time spent on breaks. The server repeats this check when a session ends.
 export function getTimerState(
   schedule: Schedule,
   startedAt: string,
@@ -106,6 +114,7 @@ export function getTimerState(
   };
 }
 
+// Formats milliseconds as m:ss. Negative values (over break) get a leading "-".
 export function formatTime(ms: number): string {
   const totalSeconds = Math.ceil(Math.abs(ms) / 1000);
   const minutes = Math.floor(totalSeconds / 60);
@@ -121,6 +130,7 @@ export type SessionRecord = {
   started_at: string;
 };
 
+// Stats for the Profile page. completionRate is null when there are no sessions yet.
 export function sessionStats(sessions: SessionRecord[]) {
   const completed = sessions.filter((s) => s.status === "completed");
   return {

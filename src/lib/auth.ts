@@ -1,3 +1,6 @@
+// Auth context and useAuth() hook. Kept apart from AuthProvider because a .tsx
+// file should only export components (React Fast Refresh lint rule).
+
 import { createContext, useContext } from "react";
 import type { Session } from "@supabase/supabase-js";
 
