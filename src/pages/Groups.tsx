@@ -1,3 +1,6 @@
+// Lists the user's groups and lets them create a group or join one by invite
+// code. Both actions go through database functions.
+
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";

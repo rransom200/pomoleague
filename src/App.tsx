@@ -1,3 +1,6 @@
+// App shell: the top navigation bar and every route.
+// Routes nested inside <ProtectedRoute> need a logged-in user.
+
 import { Routes, Route, Link, NavLink } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
@@ -24,6 +27,7 @@ export default function App() {
         <Link to="/" className="brand">
           PomoLeague
         </Link>
+        {/* Page links only show once logged in */}
         {session && (
           <div className="links">
             <NavLink to="/" end>

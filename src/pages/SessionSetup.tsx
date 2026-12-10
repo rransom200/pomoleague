@@ -1,3 +1,6 @@
+// Custom session page: pick a preset or set your own length and breaks.
+// Inputs are checked live with the same rules the database enforces.
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";
@@ -21,11 +24,11 @@ export default function SessionSetup() {
   }
 
   async function start() {
-  if (invalid || !session) return;
-  const error = await startSession(session.user.id, schedule);
-  if (error) return setError(error);
-  navigate("/session");
-}
+    if (invalid || !session) return;
+    const error = await startSession(session.user.id, schedule);
+    if (error) return setError(error);
+    navigate("/session");
+  }
 
   return (
     <div>

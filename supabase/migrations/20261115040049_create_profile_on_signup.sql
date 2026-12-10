@@ -1,3 +1,5 @@
+-- When someone signs up, create their profiles row with the username they entered.
+
 create function public.handle_new_user()
 returns trigger
 language plpgsql

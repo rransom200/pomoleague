@@ -1,3 +1,5 @@
+// Hook that loads the logged-in user's username, tier and RP.
+
 import { useEffect, useState } from "react";
 import { supabase } from "./supabase";
 import { useAuth } from "./auth";

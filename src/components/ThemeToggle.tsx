@@ -1,3 +1,7 @@
+// Light/dark toggle. Sets data-theme on <html> (index.css swaps the colors)
+// and saves the choice. index.html applies the saved theme before React loads,
+// so the page doesn't flash the wrong theme.
+
 import { useState } from "react";
 
 export default function ThemeToggle() {
